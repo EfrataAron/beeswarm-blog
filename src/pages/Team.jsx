@@ -1,5 +1,5 @@
-import { useTeam } from '../hooks/useContent';
-import TeamCard from '../components/TeamCard';
+import { useTeam } from "../hooks/useContent";
+import TeamCard from "../components/TeamCard";
 
 export default function Team() {
   const { team, loading } = useTeam();
@@ -10,7 +10,9 @@ export default function Team() {
         <p className="text-charcoal">Loading team...</p>
       ) : (
         <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-8">
-          {team.map(member => <TeamCard key={member.id} member={member} />)}
+          {team.map((member) => (
+            <TeamCard key={member.id} member={member} />
+          ))}
         </div>
       )}
     </div>

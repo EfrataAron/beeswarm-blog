@@ -1,5 +1,11 @@
-import { useState, useEffect } from 'react';
-import { getAbout, getGallery, getPostById, getPosts, getTeam } from '../lib/localContent';
+import { useState, useEffect } from "react";
+import {
+  getAbout,
+  getGallery,
+  getPostById,
+  getPosts,
+  getTeam,
+} from "../lib/localContent";
 
 export function usePosts() {
   const [posts, setPosts] = useState(() => getPosts());
