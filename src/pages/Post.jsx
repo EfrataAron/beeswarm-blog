@@ -1,5 +1,5 @@
 import { useParams, Link } from 'react-router-dom';
-import { usePost } from '../hooks/useSupabase';
+import { usePost } from '../hooks/useContent';
 
 export default function Post() {
   const { id } = useParams();

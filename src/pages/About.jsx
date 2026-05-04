@@ -1,4 +1,4 @@
-import { useAbout } from '../hooks/useSupabase';
+import { useAbout } from '../hooks/useContent';
 
 export default function About() {
   const { about, loading } = useAbout();

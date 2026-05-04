@@ -52,7 +52,7 @@ export default function PostForm({ post, onSubmit, onCancel }) {
       <div>
         <label className={labelClass}>Featured Image URL (optional)</label>
         <input type="text" value={featuredImage} onChange={e => setFeaturedImage(e.target.value)} className={inputClass} placeholder="https://... or leave blank" />
-        <p className="text-xs text-olive-green mt-1">Paste a Supabase Storage URL or any image link</p>
+        <p className="text-xs text-olive-green mt-1">Paste any public image link</p>
       </div>
 
       <div>

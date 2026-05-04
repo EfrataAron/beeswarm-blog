@@ -1,25 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import PostForm from '../components/PostForm';
-import { supabase } from '../lib/supabase';
-
-const defaultAbout = {
-  problem_statement: 'Bee colonies are at risk due to swarming and abscondment, leading to significant losses for beekeepers and negative impacts on agriculture and biodiversity. Early detection and intervention are crucial for sustainable beekeeping.',
-  project_solution: 'The Bee Swarming and Abscondment Detection System (BSADS) leverages IoT sensors, machine learning, and cloud data processing to monitor hive conditions and alert beekeepers to potential swarming or abscondment events in real time.',
-  technologies: [
-    'IoT sensors for hive monitoring',
-    'Machine learning for event detection',
-    'Cloud data processing and analytics',
-    'Mobile application for real-time alerts',
-  ],
-  goals: [
-    'Reduce bee colony loss',
-    'Enable data-driven beekeeping',
-    'Support agricultural research',
-    'Promote environmental sustainability',
-  ],
-  description: 'The system collects data from hive sensors, processes it in the cloud, and uses machine learning models to detect abnormal patterns. Alerts are sent to beekeepers via a mobile app, enabling timely intervention.',
-};
+import { defaultAbout, generatePostId, getAbout, getPosts, getTeam, saveAbout, savePosts, saveTeam } from '../lib/localContent';
 
 /* ─── Tab definitions ─── */
 const TABS = [
@@ -40,30 +22,15 @@ export default function Admin() {
     setTimeout(() => setMessage(''), 3000);
   }
 
-  if (!supabase) {
-    return (
-      <div className="max-w-4xl mx-auto py-10 px-4">
-        <h1 className="text-3xl font-bold text-dark-brown mb-4">Admin Panel</h1>
-        <div className="bg-red-100 border border-red-400 rounded-lg px-6 py-4 text-red-800">
-          <h2 className="font-bold text-lg mb-2">Supabase Not Configured</h2>
-          <p className="mb-2">The admin panel requires a Supabase database. Please set up your environment variables:</p>
-          <ol className="list-decimal list-inside space-y-1 text-sm">
-            <li>Create a <code className="bg-red-200 px-1 rounded">.env</code> file in the project root</li>
-            <li>Add <code className="bg-red-200 px-1 rounded">VITE_SUPABASE_URL=your-url</code></li>
-            <li>Add <code className="bg-red-200 px-1 rounded">VITE_SUPABASE_ANON_KEY=your-key</code></li>
-            <li>Run the <code className="bg-red-200 px-1 rounded">supabase-schema.sql</code> in the Supabase SQL Editor</li>
-            <li>Restart the dev server</li>
-          </ol>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="max-w-4xl mx-auto py-10 px-4">
       <div className="flex items-center justify-between mb-4">
         <h1 className="text-3xl font-bold text-dark-brown">Admin Panel</h1>
         <Link to="/blog" className="text-forest-green hover:text-olive-green font-semibold text-sm">&larr; Back to site</Link>
+      </div>
+
+      <div className="bg-forest-green/10 border border-forest-green rounded-lg px-4 py-3 mb-4 text-forest-green text-sm">
+        This admin area is now frontend-only. Changes are saved in your browser&apos;s local storage.
       </div>
 
       {message && (
@@ -105,51 +72,52 @@ function PostsTab({ flash }) {
   const [editing, setEditing] = useState(null);
   const [showForm, setShowForm] = useState(false);
 
-  useEffect(() => { fetchPosts(); }, []);
-
-  async function fetchPosts() {
-    setLoading(true);
-    const { data, error } = await supabase.from('posts').select('*').order('date', { ascending: false });
-    if (error) { flash('Error loading posts: ' + error.message); }
-    setPosts(data || []);
+  useEffect(() => {
+    setPosts(getPosts());
     setLoading(false);
+  }, []);
+
+  function persistPosts(nextPosts) {
+    const sortedPosts = [...nextPosts].sort((left, right) => new Date(right.date) - new Date(left.date));
+    setPosts(sortedPosts);
+    savePosts(sortedPosts);
   }
 
-  function generateId(title) {
-    return title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '').slice(0, 60);
-  }
-
-  async function handleCreate(formData) {
-    const id = generateId(formData.title);
-    const { error } = await supabase.from('posts').insert({
-      id, title: formData.title, date: formData.date,
-      featured_image: formData.featuredImage || null,
-      excerpt: formData.excerpt, content: formData.content,
-    });
-    if (error) { flash('Error creating post: ' + error.message); return; }
-    await fetchPosts();
+  function handleCreate(formData) {
+    const newPost = {
+      id: generatePostId(formData.title),
+      title: formData.title,
+      date: formData.date,
+      featuredImage: formData.featuredImage || null,
+      excerpt: formData.excerpt,
+      content: formData.content,
+    };
+    persistPosts([newPost, ...posts]);
     setShowForm(false);
     flash('Post created successfully!');
   }
 
-  async function handleUpdate(formData) {
-    const { error } = await supabase.from('posts').update({
-      title: formData.title, date: formData.date,
-      featured_image: formData.featuredImage || editing.featured_image,
-      excerpt: formData.excerpt, content: formData.content,
-    }).eq('id', editing.id);
-    if (error) { flash('Error updating post: ' + error.message); return; }
-    await fetchPosts();
+  function handleUpdate(formData) {
+    persistPosts(posts.map(post => (
+      post.id === editing.id
+        ? {
+            ...post,
+            title: formData.title,
+            date: formData.date,
+            featuredImage: formData.featuredImage || post.featuredImage,
+            excerpt: formData.excerpt,
+            content: formData.content,
+          }
+        : post
+    )));
     setEditing(null);
     setShowForm(false);
     flash('Post updated successfully!');
   }
 
-  async function handleDelete(postId) {
+  function handleDelete(postId) {
     if (!window.confirm('Delete this post?')) return;
-    const { error } = await supabase.from('posts').delete().eq('id', postId);
-    if (error) { flash('Error deleting: ' + error.message); return; }
-    await fetchPosts();
+    persistPosts(posts.filter(post => post.id !== postId));
     flash('Post deleted.');
   }
 
@@ -194,14 +162,10 @@ function AboutTab({ flash }) {
   const [about, setAbout] = useState(defaultAbout);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => { fetchAbout(); }, []);
-
-  async function fetchAbout() {
-    setLoading(true);
-    const { data, error } = await supabase.from('about_content').select('*').eq('id', 1).single();
-    if (!error && data) setAbout(data);
+  useEffect(() => {
+    setAbout(getAbout());
     setLoading(false);
-  }
+  }, []);
 
   function update(field, value) {
     setAbout(prev => ({ ...prev, [field]: value }));
@@ -223,7 +187,7 @@ function AboutTab({ flash }) {
     setAbout(prev => ({ ...prev, [field]: prev[field].filter((_, i) => i !== index) }));
   }
 
-  async function handleSave() {
+  function handleSave() {
     const payload = {
       problem_statement: about.problem_statement,
       project_solution: about.project_solution,
@@ -231,9 +195,8 @@ function AboutTab({ flash }) {
       goals: about.goals.filter(Boolean),
       description: about.description,
     };
-    // upsert: insert if not exists, update if exists
-    const { error } = await supabase.from('about_content').upsert({ id: 1, ...payload });
-    if (error) { flash('Error saving: ' + error.message); return; }
+    saveAbout(payload);
+    setAbout(payload);
     flash('About page updated!');
   }
 
@@ -296,14 +259,14 @@ function TeamTab({ flash }) {
   const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState(null);
 
-  useEffect(() => { fetchTeam(); }, []);
-
-  async function fetchTeam() {
-    setLoading(true);
-    const { data, error } = await supabase.from('team').select('*').order('id');
-    if (error) { flash('Error loading team: ' + error.message); }
-    setTeam(data || []);
+  useEffect(() => {
+    setTeam(getTeam());
     setLoading(false);
+  }, []);
+
+  function persistTeam(nextTeam) {
+    setTeam(nextTeam);
+    saveTeam(nextTeam);
   }
 
   function updateMember(id, field, value) {
@@ -333,35 +296,32 @@ function TeamTab({ flash }) {
     }));
   }
 
-  async function addMember() {
-    const { data, error } = await supabase.from('team').insert({
-      name: '', role: '', contributions: [''], image: null,
-    }).select().single();
-    if (error) { flash('Error adding member: ' + error.message); return; }
-    setTeam(prev => [...prev, data]);
-    setEditingId(data.id);
+  function addMember() {
+    const newMember = {
+      id: Date.now(),
+      name: '',
+      role: '',
+      contributions: [''],
+      image: null,
+    };
+    persistTeam([...team, newMember]);
+    setEditingId(newMember.id);
   }
 
-  async function removeMember(id) {
+  function removeMember(id) {
     if (!window.confirm('Remove this team member?')) return;
-    const { error } = await supabase.from('team').delete().eq('id', id);
-    if (error) { flash('Error removing member: ' + error.message); return; }
-    setTeam(prev => prev.filter(m => m.id !== id));
+    persistTeam(team.filter(member => member.id !== id));
     if (editingId === id) setEditingId(null);
     flash('Member removed.');
   }
 
-  async function handleSave() {
-    // Update all team members
-    for (const member of team) {
-      const { error } = await supabase.from('team').update({
-        name: member.name,
-        role: member.role,
-        contributions: member.contributions.filter(Boolean),
-        image: member.image || null,
-      }).eq('id', member.id);
-      if (error) { flash('Error saving member ' + member.name + ': ' + error.message); return; }
-    }
+  function handleSave() {
+    const normalizedTeam = team.map(member => ({
+      ...member,
+      contributions: member.contributions.filter(Boolean),
+      image: member.image || null,
+    }));
+    persistTeam(normalizedTeam);
     setEditingId(null);
     flash('Team updated!');
   }

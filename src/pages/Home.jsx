@@ -1,5 +1,5 @@
 import PostCard from '../components/PostCard';
-import { usePosts } from '../hooks/useSupabase';
+import { usePosts } from '../hooks/useContent';
 import heroImg from '../assets/images/hero.svg';
 import { Link } from 'react-router-dom';
 

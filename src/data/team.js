@@ -7,44 +7,44 @@ const team = [
   {
     id: 1,
     name: 'Nankya Shadia',
-    role: 'Machine Learning Lead',
+    role: 'Web Admin Frontend',
     contributions: [
-      'Developed ML models for event detection',
-      'Data preprocessing and feature engineering',
-      'Model evaluation and tuning'
+      'Built the frontend for the web admin panel',
+      'Worked on the user interface and page interactions',
+      'Handled layout and content presentation for the admin area'
     ],
     image: aliceImg
   },
   {
     id: 2,
     name: 'Ahaabwe Derrick',
-    role: 'IoT Integration Specialist',
+    role: 'Machine Learning and Mobile App Support',
     contributions: [
-      'Integrated sensors with microcontroller',
-      'Developed data collection firmware',
-      'Hardware troubleshooting'
+      'Worked on the ML model for event detection',
+      'Made changes to the mobile app',
+      'Supported model improvements and testing'
     ],
     image: brianImg
   },
   {
     id: 3,
     name: 'Abinsinguza Lasse',
-    role: 'Mobile App Developer',
+    role: 'Web Admin Backend',
     contributions: [
-      'Built mobile monitoring app',
-      'Implemented real-time notifications',
-      'UI/UX design for app'
+      'Worked on the backend of the web admin panel',
+      'Handled data handling and server-side logic',
+      'Supported admin panel functionality'
     ],
     image: carlaImg
   },
   {
     id: 4,
     name: 'Efrata Aron',
-    role: 'Cloud Backend Engineer',
+    role: 'Mobile App and Model Training Support',
     contributions: [
-      'Set up cloud data pipeline',
-      'API development',
-      'Database management'
+      'Built the mobile app and made related changes',
+      'Worked on model training improvements',
+      'Supported testing and refinement of the ML workflow'
     ],
     image: davidImg
   }

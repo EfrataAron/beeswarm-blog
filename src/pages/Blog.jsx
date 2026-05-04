@@ -1,4 +1,4 @@
-import { usePosts } from '../hooks/useSupabase';
+import { usePosts } from '../hooks/useContent';
 import PostCard from '../components/PostCard';
 
 export default function Blog() {

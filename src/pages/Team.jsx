@@ -1,4 +1,4 @@
-import { useTeam } from '../hooks/useSupabase';
+import { useTeam } from '../hooks/useContent';
 import TeamCard from '../components/TeamCard';
 
 export default function Team() {

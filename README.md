@@ -5,8 +5,7 @@ A modern, responsive blog-style website for a university final-year project. Bui
 ## Features
 - Nature-inspired, academic design (honey gold, amber, greens, browns)
 - Responsive layout for desktop and mobile
-- **Supabase integration** — PostgreSQL database, storage, and API (free tier)
-- Falls back to local data files when Supabase is not configured
+- Frontend-only content management with browser-local persistence for admin edits
 - Local image assets
 - Honeycomb pattern accents
 - Clean, minimal UI
@@ -40,24 +39,10 @@ npm run build
 
 ## Customization
 - Replace placeholder images in `src/assets/images/`
-- Update team, blog, and gallery data in `src/data/`
+- Update team, blog, gallery, and about data in `src/data/`
 - Edit university/supervisor/contact info in `Footer.jsx`
 
-## Supabase Setup (Optional)
-
-The site works fully with local data files. To use Supabase for dynamic content:
-
-1. Create a free project at [supabase.com](https://supabase.com)
-2. Copy `.env.example` to `.env` and fill in your credentials:
-   ```
-   VITE_SUPABASE_URL=https://your-project.supabase.co
-   VITE_SUPABASE_ANON_KEY=your-anon-key
-   ```
-3. Run the SQL in `supabase-schema.sql` in the Supabase SQL Editor to create tables and seed data
-4. Create a public **images** bucket in Supabase Storage and upload your images
-5. Update the `featured_image`, `image`, and `src` columns with the public URLs from Storage
-
-The app automatically detects Supabase credentials and fetches from the database. Without them, it uses local data files as a fallback.
+The admin page stores changes in the browser's local storage, so no database setup is required.
 
 ## Credits
 - Project by [Your Team]

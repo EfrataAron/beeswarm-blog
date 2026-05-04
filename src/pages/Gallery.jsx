@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import GalleryGrid from '../components/GalleryGrid';
-import { useGallery } from '../hooks/useSupabase';
+import { useGallery } from '../hooks/useContent';
 
 export default function Gallery() {
   const { images, loading } = useGallery();
