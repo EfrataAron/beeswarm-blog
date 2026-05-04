@@ -1,0 +1,8 @@
+Administrators must be able to upload prject/ update document files eg the SDD, SRS and with stuatus of submision date, finished or still under reworksx
+As a user/visitor I should be able to see(via web therefore have a web preview ),download prject and save prject files to my laptop or phone
+
+As a page vistor i should be able to find a brief details about users under team, then when i click on a user I should be able to see the full details of the user, what they are or have worked on regarding the project alongside the status of these tasks.
+
+Under Project Gallery, i should be able to see caption repsonding to the activity displayed by the image
+
+We should also see a roadmap for the project regarding the steps we shall take till the project is done, what steps have been completed and what is yet to be completed. summarise or group them eg Data collection then under data collection show the activities to be or that were caried out, eg designing a data collection too etc then Sdd development, with its activities, Ml and audio analysis with its steps, project Blog development with the activies etc
